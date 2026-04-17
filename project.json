@@ -1,0 +1,29 @@
+{
+  "overview": "EV Testing Hub is a web-based dashboard for managing and analyzing electric 2- and 3-wheeler testing data, with role-based access for Admin, Rider, Analyst, and Technician users.",
+  "features": [
+    "Role-based access (Admin, Rider, Analyst, Technician)",
+    "Photo upload during data entry with gallery view",
+    "Technician issue closure workflow with proof upload, cost, and corrective action fields",
+    "Admin approval workflow for technician closures",
+    "Dashboard KM stat cards (Daily Run and Overall Total)",
+    "Top 5 Critical Issues with drilldown",
+    "Updated charts: Avg Used SOC%, Speed Trends and Range vs SOC as line charts",
+    "Analyst dashboard with full analytics",
+    "Admin PDF/Excel exports with photos",
+    "Bulk Excel import for Admins",
+    "Rider rating system",
+    "Technician rating system",
+    "Persistent stable storage on Internet Computer"
+  ],
+  "category": "productivity",
+  "tags": [
+    "ev",
+    "testing",
+    "dashboard",
+    "analytics",
+    "fleet",
+    "technician",
+    "role-based"
+  ],
+  "last_updated": "2026-04-13T06:47:57.876Z"
+}

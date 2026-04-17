@@ -1,0 +1,127 @@
+// Version: 1.0.0
+type AiScoreFactors__140207161 =
+  {
+    behaviorScore : Float;
+    issueCount : Nat;
+    totalKm : Float;
+    workingDays : Nat
+  };
+type Int__270357528 = Int__616954475;
+type Int__616954475 = Int;
+type IssueFlag__680226285 =
+  {#Electrical; #Mechanical; #Other; #Performance; #Safety; #Software};
+type IssueStatus__118226348 =
+  {#Closed; #InProgress; #Open; #PendingApproval; #Rejected};
+type IssueTicket__792736458 =
+  {
+    adminApprovedAt : ?Timestamp__301639476;
+    adminApprovedBy : ?Text;
+    assignedTechnicianId : ?Text;
+    closedAt : ?Timestamp__301639476;
+    correctiveAction : ?Text;
+    cost : ?Float;
+    createdAt : Timestamp__301639476;
+    description : Text;
+    flag : IssueFlag__680226285;
+    id : Nat;
+    partNumbers : [Text];
+    rejectionReason : ?Text;
+    riderId : Text;
+    route : Text;
+    status : IssueStatus__118226348;
+    submittedAt : ?Timestamp__301639476;
+    testRecordId : RecordId__634517021;
+    vehicleModel : Text;
+    workDescription : ?Text;
+    workProofUrls : [Text]
+  };
+type Issue__464002463 = {description : Text; flag : IssueFlag__680226285};
+type ModelId__352750312 = Nat;
+type RecordId__634517021 = Nat;
+type RouteId__594135611 = Nat;
+type Route__274434604 =
+  {
+    createdAt : Timestamp__301639476;
+    description : Text;
+    distanceKm : Float;
+    id : RouteId__594135611;
+    name : Text
+  };
+type TestPurpose__278872721 =
+  {#ComponentTest; #Durability; #Others : Text; #Range};
+type TestRecord__1030225932 =
+  {
+    avgSpeedKmh : Float;
+    coRiderWeight : ?Float;
+    createdBy : Principal;
+    customRoute : ?Text;
+    dateOfRide : ?Timestamp__301639476;
+    id : RecordId__634517021;
+    issues : [Issue__464002463];
+    photoUrls : [Text];
+    rangeStartKm : Float;
+    rangeStopKm : Float;
+    riderName : Text;
+    riderWeight : ?Float;
+    routeId : RouteId__594135611;
+    routeName : Text;
+    startSoc : ?Float;
+    stopSoc : ?Float;
+    testPurpose : ?TestPurpose__278872721;
+    testingMode : ?TestingMode__1064279322;
+    timestamp : Timestamp__301639476;
+    topSpeedKmh : Float;
+    vehicleModelId : ModelId__352750312;
+    vehicleModelName : Text
+  };
+type TestingMode__1064279322 = {#City; #Eco; #Other : Text; #Sport};
+type Time__796480547 = Int__270357528;
+type Time__900049286 = Time__796480547;
+type Timestamp__301639476 = Time__900049286;
+type UserProfile__277265826 =
+  {
+    adminRating : ?Nat;
+    adminRatingComment : ?Text;
+    adminRatingTimestamp : ?Timestamp__301639476;
+    aiScore : ?Float;
+    aiScoreFactors : ?AiScoreFactors__140207161;
+    aiScoreTimestamp : ?Timestamp__301639476;
+    createdAt : Timestamp__301639476;
+    name : Text;
+    passwordHash : ?Text;
+    principal : Principal;
+    role : UserRole__41952412;
+    technicianAdminRating : ?Nat;
+    username : ?Text
+  };
+type UserRole__41952412 = {#Admin; #Analyst; #Rider; #Technician};
+type VehicleModel__918873516 =
+  {
+    createdAt : Timestamp__301639476;
+    gpsTracked : Bool;
+    id : ModelId__352750312;
+    name : Text;
+    specs : Text;
+    vehicleType : VehicleType__540986529
+  };
+type VehicleType__540986529 = {#ThreeWheeler; #TwoWheeler};
+actor {
+  stable var _backupIssueCounter : Nat;
+  stable var _backupIssues : [IssueTicket__792736458];
+  stable var _backupModelCounter : Nat;
+  stable var _backupModels : [VehicleModel__918873516];
+  stable var _backupRecordCounter : Nat;
+  stable var _backupRecords : [TestRecord__1030225932];
+  stable var _backupRouteCounter : Nat;
+  stable var _backupRoutes : [Route__274434604];
+  stable var _backupUsers : [UserProfile__277265826];
+  stable var issueCounter : Nat;
+  stable var issuesV2 : [IssueTicket__792736458];
+  stable var modelCounter : Nat;
+  stable var modelsV2 : [VehicleModel__918873516];
+  stable var recordCounter : Nat;
+  stable var recordsV2 : [TestRecord__1030225932];
+  stable var routeCounter : Nat;
+  stable var routesV2 : [Route__274434604];
+  stable var usersV2 : [UserProfile__277265826]
+};

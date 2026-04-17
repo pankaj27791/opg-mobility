@@ -1,0 +1,383 @@
+type VehicleType = 
+ variant {
+   ThreeWheeler;
+   TwoWheeler;
+ };
+type VehicleModel = 
+ record {
+   createdAt: Timestamp;
+   gpsTracked: bool;
+   id: ModelId;
+   name: text;
+   specs: text;
+   vehicleType: VehicleType;
+ };
+type UserRole = 
+ variant {
+   Admin;
+   Analyst;
+   Rider;
+   Technician;
+ };
+type UserProfile = 
+ record {
+   adminRating: opt nat;
+   adminRatingComment: opt text;
+   adminRatingTimestamp: opt Timestamp;
+   aiScore: opt float64;
+   aiScoreFactors: opt AiScoreFactors;
+   aiScoreTimestamp: opt Timestamp;
+   createdAt: Timestamp;
+   name: text;
+   passwordHash: opt text;
+   "principal": principal;
+   role: UserRole;
+   technicianAdminRating: opt nat;
+   username: opt text;
+ };
+type TopIssueWithDetails = 
+ record {
+   count: nat;
+   flag: IssueFlag;
+   records: vec TestRecord;
+ };
+type TopIssueSummary = 
+ record {
+   count: nat;
+   flag: IssueFlag;
+ };
+type Timestamp = int;
+type TestingMode = 
+ variant {
+   City;
+   Eco;
+   Other: text;
+   Sport;
+ };
+type TestRecord = 
+ record {
+   avgSpeedKmh: float64;
+   coRiderWeight: opt float64;
+   createdBy: principal;
+   customRoute: opt text;
+   dateOfRide: opt Timestamp;
+   id: RecordId;
+   issues: vec Issue;
+   photoUrls: vec text;
+   rangeStartKm: float64;
+   rangeStopKm: float64;
+   riderName: text;
+   riderWeight: opt float64;
+   routeId: RouteId;
+   routeName: text;
+   startSoc: opt float64;
+   stopSoc: opt float64;
+   testPurpose: opt TestPurpose;
+   testingMode: opt TestingMode;
+   timestamp: Timestamp;
+   topSpeedKmh: float64;
+   vehicleModelId: ModelId;
+   vehicleModelName: text;
+ };
+type TestPurpose = 
+ variant {
+   ComponentTest;
+   Durability;
+   Others: text;
+   Range;
+ };
+type TechnicianRating = 
+ record {
+   adminRating: opt nat;
+   aiScore: float64;
+   avgDaysToClose: float64;
+   totalIssuesClosed: nat;
+   username: text;
+ };
+type TechnicianIssueEntry = 
+ record {
+   closedAt: Timestamp;
+   cost: opt float64;
+   daysToClose: float64;
+   description: text;
+   flag: IssueFlag;
+   partNumbers: vec text;
+   route: text;
+   testRecordId: RecordId;
+   ticketId: nat;
+   vehicleModel: text;
+ };
+type RouteId = nat;
+type Route = 
+ record {
+   createdAt: Timestamp;
+   description: text;
+   distanceKm: float64;
+   id: RouteId;
+   name: text;
+ };
+type RiderRating = 
+ record {
+   adminRating: opt nat;
+   adminRatingComment: opt text;
+   adminRatingTimestamp: opt Timestamp;
+   aiScore: opt float64;
+   aiScoreFactors: opt AiScoreFactors;
+   aiScoreTimestamp: opt Timestamp;
+   username: text;
+ };
+type RecordId = nat;
+type ModelId = nat;
+type IssueTicketSummary = 
+ record {
+   assignedTechnicianId: opt text;
+   closedAt: opt Timestamp;
+   cost: opt float64;
+   createdAt: Timestamp;
+   description: text;
+   flag: IssueFlag;
+   id: nat;
+   partNumbers: vec text;
+   riderId: text;
+   route: text;
+   status: IssueStatus;
+   testRecordId: RecordId;
+   vehicleModel: text;
+ };
+type IssueTicket = 
+ record {
+   adminApprovedAt: opt Timestamp;
+   adminApprovedBy: opt text;
+   assignedTechnicianId: opt text;
+   closedAt: opt Timestamp;
+   correctiveAction: opt text;
+   cost: opt float64;
+   createdAt: Timestamp;
+   description: text;
+   flag: IssueFlag;
+   id: nat;
+   partNumbers: vec text;
+   rejectionReason: opt text;
+   riderId: text;
+   route: text;
+   status: IssueStatus;
+   submittedAt: opt Timestamp;
+   testRecordId: RecordId;
+   vehicleModel: text;
+   workDescription: opt text;
+   workProofUrls: vec text;
+ };
+type IssueStatus = 
+ variant {
+   Closed;
+   InProgress;
+   Open;
+   PendingApproval;
+   Rejected;
+ };
+type IssueFlag = 
+ variant {
+   Electrical;
+   Mechanical;
+   Other;
+   Performance;
+   Safety;
+   Software;
+ };
+type Issue = 
+ record {
+   description: text;
+   flag: IssueFlag;
+ };
+type AiScoreFactors = 
+ record {
+   behaviorScore: float64;
+   issueCount: nat;
+   totalKm: float64;
+   workingDays: nat;
+ };
+service : {
+  addRoute: (name: text, description: text, distanceKm: float64) ->
+   (variant {
+      err: text;
+      ok: Route;
+    });
+  addVehicleModel: (name: text, vehicleType: VehicleType, specs: text,
+   gpsTracked: bool) -> (variant {
+                           err: text;
+                           ok: VehicleModel;
+                         });
+  adminApproveIssue: (id: nat, adminUsername: text) ->
+   (variant {
+      err: text;
+      ok: IssueTicket;
+    });
+  adminChangePassword: (username: text, newPassword: text) ->
+   (variant {
+      err: text;
+      ok;
+    });
+  adminCreateTestRecord: (vehicleModelId: ModelId, routeId: RouteId,
+   riderName: text, rangeStartKm: float64, rangeStopKm: float64, startSoc:
+   opt float64, stopSoc: opt float64, topSpeedKmh: float64, avgSpeedKmh:
+   float64, issues: vec Issue, photoUrls: opt vec text, testingMode:
+   opt TestingMode, customRoute: opt text, riderWeight: opt float64,
+   coRiderWeight: opt float64, testPurpose: opt TestPurpose, dateOfRide:
+   opt int) -> (variant {
+                  err: text;
+                  ok: TestRecord;
+                });
+  adminForceReconcile: (adminUsername: text) ->
+   (variant {
+      err: text;
+      ok: nat;
+    });
+  adminListAllIssues: () -> (vec IssueTicket) query;
+  adminListPendingApprovals: () -> (vec IssueTicket) query;
+  adminRejectIssue: (id: nat, adminUsername: text, reason: text) ->
+   (variant {
+      err: text;
+      ok: IssueTicket;
+    });
+  approveIssueClosure: (id: nat, adminUsername: text) ->
+   (variant {
+      err: text;
+      ok: IssueTicket;
+    });
+  changePassword: (username: text, currentPassword: text, newPassword:
+   text) -> (variant {
+               err: text;
+               ok;
+             });
+  claimIssue: (id: nat, technicianId: text) ->
+   (variant {
+      err: text;
+      ok: IssueTicket;
+    });
+  createUserByAdmin: (username: text, password: text, name: text, role:
+   UserRole) -> (variant {
+                   err: text;
+                   ok: UserProfile;
+                 });
+  deleteRoute: (id: RouteId) -> (variant {
+                                   err: text;
+                                   ok: bool;
+                                 });
+  deleteTestRecord: (id: RecordId) -> (variant {
+                                         err: text;
+                                         ok: bool;
+                                       });
+  deleteUserByUsername: (username: text) -> (variant {
+                                               err: text;
+                                               ok: bool;
+                                             });
+  deleteVehicleModel: (id: ModelId) -> (variant {
+                                          err: text;
+                                          ok: bool;
+                                        });
+  forceReconcileIssues: () -> (nat);
+  getDailyRunKm: () -> (float64) query;
+  getIssueTicket: (id: nat) -> (opt IssueTicket) query;
+  getIssuesByStatus: (status: IssueStatus) -> (vec IssueTicket) query;
+  getOverallTotalKm: () -> (float64) query;
+  getRiderRating: (username: text) -> (opt RiderRating) query;
+  getRoute: (id: RouteId) -> (opt Route) query;
+  getTechnicianProfile: (technicianId: text) ->
+   (variant {
+      err: text;
+      ok:
+       record {
+         issueList: vec TechnicianIssueEntry;
+         rating: TechnicianRating;
+       };
+    }) query;
+  getTechnicianRating: (technicianId: text) ->
+   (variant {
+      err: text;
+      ok: TechnicianRating;
+    }) query;
+  getTestRecord: (id: RecordId) -> (opt TestRecord) query;
+  getTopIssues: (limit: nat) -> (vec TopIssueSummary) query;
+  getTopIssuesWithDetails: (limit: nat) -> (vec TopIssueWithDetails) query;
+  getUserByUsername: (username: text) -> (opt UserProfile) query;
+  getVehicleModel: (id: ModelId) -> (opt VehicleModel) query;
+  listActionableIssues: () -> (vec IssueTicket) query;
+  listAllUsers: () -> (vec UserProfile) query;
+  listIssueTickets: () -> (vec IssueTicket) query;
+  listIssuesByTechnician: (technicianId: text) ->
+   (vec IssueTicketSummary) query;
+  listIssuesToReview: () -> (vec IssueTicket) query;
+  listOpenIssues: () -> (vec IssueTicket) query;
+  listRoutes: () -> (vec Route) query;
+  listTestRecords: () -> (vec TestRecord) query;
+  listTestRecordsByIssue: (issueFlag: IssueFlag) -> (vec TestRecord) query;
+  listTestRecordsByModel: (modelId: ModelId) -> (vec TestRecord) query;
+  listTestRecordsByRider: (riderName: text) -> (vec TestRecord) query;
+  listTestRecordsByRoute: (routeId: RouteId) -> (vec TestRecord) query;
+  listTrackedVehicleModels: () -> (vec VehicleModel) query;
+  listVehicleModels: () -> (vec VehicleModel) query;
+  loginWithCredentials: (username: text, password: text) ->
+   (variant {
+      err: text;
+      ok: UserProfile;
+    });
+  recalculateRiderRating: (username: text) ->
+   (variant {
+      err: text;
+      ok: RiderRating;
+    });
+  rejectIssueClosure: (id: nat, adminUsername: text, reason: text) ->
+   (variant {
+      err: text;
+      ok: IssueTicket;
+    });
+  setAdminRatingForRider: (username: text, rating: nat, comment: opt text) ->
+   (variant {
+      err: text;
+      ok: RiderRating;
+    });
+  setAdminRatingForTechnician: (technicianId: text, rating: nat) ->
+   (variant {
+      err: text;
+      ok;
+    });
+  submitIssueClosure: (id: nat, technicianId: text, cost: float64,
+   partNumbers: text, proofUrls: vec text, notes: text, workDescription:
+   opt text, correctiveAction: opt text) ->
+   (variant {
+      err: text;
+      ok: IssueTicket;
+    });
+  submitIssueClosureProof: (id: nat, technicianId: text, workProofUrls:
+   vec text, cost: opt float64, partNumbers: vec text, workDescription:
+   opt text, correctiveAction: opt text) ->
+   (variant {
+      err: text;
+      ok: IssueTicket;
+    });
+  submitTestRecord: (vehicleModelId: ModelId, routeId: RouteId, riderName:
+   text, rangeStartKm: float64, rangeStopKm: float64, startSoc: opt float64,
+   stopSoc: opt float64, topSpeedKmh: float64, avgSpeedKmh: float64, issues:
+   vec Issue, photoUrls: opt vec text, testingMode: opt TestingMode,
+   customRoute: opt text, riderWeight: opt float64, coRiderWeight:
+   opt float64, testPurpose: opt TestPurpose, dateOfRide: opt int) ->
+   (variant {
+      err: text;
+      ok: TestRecord;
+    });
+  updateRoute: (id: RouteId, name: text, distanceKm: float64) ->
+   (variant {
+      err: text;
+      ok: Route;
+    });
+  updateUserRoleByUsername: (username: text, newRole: UserRole) ->
+   (variant {
+      err: text;
+      ok: bool;
+    });
+  updateVehicleModel: (id: ModelId, name: text, vehicleType: VehicleType,
+   specs: text, gpsTracked: bool) -> (variant {
+                                        err: text;
+                                        ok: VehicleModel;
+                                      });
+}
